@@ -474,6 +474,7 @@ func (p *Processor) HandlePDUSessionSMContextUpdate(
 	}
 	if smContextUpdateData != nil {
 		smContext.UpdateAccessNetworkInfo(smContextUpdateData.UeLocation, smContextUpdateData.UeTimeZone)
+		smContext.UpdateGeoSatelliteId(smContextUpdateData.GeoSatelliteId)
 		if smContext.UpdateSatelliteBackhaulCat(smContextUpdateData.SatelliteBackhaulCat) {
 			p.reportSatBackhaulCategory(smContext)
 		}

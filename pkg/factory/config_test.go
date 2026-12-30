@@ -283,3 +283,13 @@ func TestNfHeartBeatTimerRange(t *testing.T) {
 
 // Exercise parsed NF config through the same startup configuration API and
 // generated NRF client used in production. No deployment files are modified.
+
+func TestGetGeoSatelliteDnai(t *testing.T) {
+	cfg := &factory.Config{Configuration: &factory.Configuration{
+		GeoSatelliteDnai: map[string]string{"geo-1": "dnai-geo-1"},
+	}}
+	require.Equal(t, "dnai-geo-1", cfg.GetGeoSatelliteDnai("geo-1"))
+	require.Empty(t, cfg.GetGeoSatelliteDnai("geo-2"))
+	require.Empty(t, cfg.GetGeoSatelliteDnai(""))
+	require.Empty(t, (&factory.Config{}).GetGeoSatelliteDnai("geo-1"))
+}

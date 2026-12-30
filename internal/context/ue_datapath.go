@@ -172,6 +172,15 @@ func (c *SMContext) AllocUeIP() error {
 		}
 	}
 
+	if dnai := c.geoSatelliteDnai(); dnai != "" {
+		c.SelectionParam.Dnai = dnai
+		if err := c.findPSAandAllocUeIP(c.SelectionParam); err == nil {
+			return nil
+		}
+		c.Log.Warnf("no UPF serves DNAI[%s] of GEO satellite[%s], selecting without it", dnai, c.GeoSatelliteId)
+		c.SelectionParam.Dnai = ""
+	}
+
 	if err := c.findPSAandAllocUeIP(c.SelectionParam); err != nil {
 		return err
 	}

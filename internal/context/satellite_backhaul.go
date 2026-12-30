@@ -5,6 +5,7 @@ import (
 
 	"github.com/free5gc/openapi"
 	"github.com/free5gc/openapi/models"
+	"github.com/free5gc/smf/pkg/factory"
 )
 
 // satBackhaulCategoryChgFeature is the "SatBackhaulCategoryChg" feature of Npcf_SMPolicyControl
@@ -35,6 +36,23 @@ func (c *SMContext) UpdateSatelliteBackhaulCat(category models.SatelliteBackhaul
 	changed = normalizeSatBackhaulCat(c.SatelliteBackhaulCat) != normalizeSatBackhaulCat(category)
 	c.SatelliteBackhaulCat = category
 	return changed
+}
+
+// UpdateGeoSatelliteId keeps the GEO satellite ID the AMF reports. A PDU session keeps the user plane it was
+// established on, so a change is recorded but does not move the session.
+func (c *SMContext) UpdateGeoSatelliteId(geoSatelliteId string) {
+	if c.Smf_PDUSess_SmContextCreateData == nil || geoSatelliteId == "" {
+		return
+	}
+	c.GeoSatelliteId = geoSatelliteId
+}
+
+// geoSatelliteDnai returns the DNAI configured for the GEO satellite serving the UE, or "" (TS 23.501 clause 5.43.2).
+func (c *SMContext) geoSatelliteDnai() string {
+	if c.Smf_PDUSess_SmContextCreateData == nil {
+		return ""
+	}
+	return factory.SmfConfig.GetGeoSatelliteDnai(c.GeoSatelliteId)
 }
 
 // SatBackhaulReport returns the SM policy update reporting the satellite backhaul category to the PCF, or nil if

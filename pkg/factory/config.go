@@ -114,6 +114,8 @@ type Configuration struct {
 	Charging             *Charging            `yaml:"charging,omitempty" valid:"optional"`
 	// Fallback NRF (not PFCP) heartbeat interval in seconds, 1..3600; the NRF-assigned value wins.
 	NfHeartBeatTimer int32 `yaml:"nfHeartBeatTimer,omitempty" valid:"optional,range(1|3600)"`
+	// GeoSatelliteDnai maps a GEO satellite ID reported by the AMF to the DNAI served through that satellite.
+	GeoSatelliteDnai map[string]string `yaml:"geoSatelliteDnai,omitempty" valid:"optional"`
 }
 
 // Charging configures converged charging (Nchf) retries.
@@ -327,6 +329,17 @@ func (c *Config) GetNfHeartBeatTimer() int32 {
 		return c.Configuration.NfHeartBeatTimer
 	}
 	return nfheartbeat.DefaultTimer
+}
+
+// GetGeoSatelliteDnai returns the DNAI configured for a GEO satellite ID, or "" if there is none.
+func (c *Config) GetGeoSatelliteDnai(geoSatelliteId string) string {
+	c.RLock()
+	defer c.RUnlock()
+
+	if c.Configuration == nil || geoSatelliteId == "" {
+		return ""
+	}
+	return c.Configuration.GeoSatelliteDnai[geoSatelliteId]
 }
 
 func (c *Config) GetNfInstanceId() string {
